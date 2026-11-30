@@ -4483,3 +4483,94 @@ AssemblyGraphStatistics AssemblyGraph::getStatistics() const
 
     SHASTA2_ASSERT(0);   
 }
+
+
+
+void AssemblyGraph::removeCrossEdges()
+{
+    // EXPOSE WHEN CODE STABILIZES.
+    const uint64_t coverageThreshold1 = 2;
+    const uint64_t coverageThreshold2 = 4;
+
+    AssemblyGraph& assemblyGraph = *this;
+    check();
+
+    // Loop over all Segments with coverage up to coverageThreshold1.
+    // This are the ones that are subject to possible removal.
+    vector<Segment> segmentsToBeRemoved;
+    BGL_FORALL_EDGES(segment, assemblyGraph, AssemblyGraph) {
+        const AssemblyGraphEdge& edge = assemblyGraph[segment];
+
+        // If more than one step, skip it.
+        if(edge.size() != 1) {
+            continue;
+        }
+        const AssemblyGraphEdgeStep& step = edge.front();
+
+        if(step.anchorPair.size() > coverageThreshold1) {
+            continue;
+        }
+
+        // Check for in-edges and out-edges of v0 with coverage at least coverageThreshold2.
+        const vertex_descriptor v0 = source(segment, assemblyGraph);
+        bool found = false;
+        BGL_FORALL_OUTEDGES(v0, e, assemblyGraph, AssemblyGraph) {
+            const AssemblyGraphEdgeStep& step = assemblyGraph[e].front();
+            if(step.anchorPair.size() >= coverageThreshold2) {
+                found = true;
+                break;
+            }
+        }
+        if(not found) {
+            continue;
+        }
+        found = false;
+        BGL_FORALL_INEDGES(v0, e, assemblyGraph, AssemblyGraph) {
+            const AssemblyGraphEdgeStep& step = assemblyGraph[e].back();
+            if(step.anchorPair.size() >= coverageThreshold2) {
+                found = true;
+                break;
+            }
+        }
+        if(not found) {
+            continue;
+        }
+
+        // Check for in-edges and out-edges of v1 with coverage at least coverageThreshold2.
+        const vertex_descriptor v1 = target(segment, assemblyGraph);
+        found = false;
+        BGL_FORALL_OUTEDGES(v1, e, assemblyGraph, AssemblyGraph) {
+            const AssemblyGraphEdgeStep& step = assemblyGraph[e].front();
+            if(step.anchorPair.size() >= coverageThreshold2) {
+                found = true;
+                break;
+            }
+        }
+        if(not found) {
+            continue;
+        }
+        found = false;
+        BGL_FORALL_INEDGES(v1, e, assemblyGraph, AssemblyGraph) {
+            const AssemblyGraphEdgeStep& step = assemblyGraph[e].back();
+            if(step.anchorPair.size() >= coverageThreshold2) {
+                found = true;
+                break;
+            }
+        }
+        if(not found) {
+            continue;
+        }
+
+
+        // If getting here, all conditions are satisfied.
+        // This is a cross-edge and will be removed.
+        segmentsToBeRemoved.push_back(segment);
+    }
+
+    for(const Segment& segment: segmentsToBeRemoved) {
+        boost::remove_edge(segment, assemblyGraph);
+    }
+    cout << "Removed " << segmentsToBeRemoved.size() << " cross-edges." << endl;
+
+    check();
+}

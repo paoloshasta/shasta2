@@ -342,10 +342,10 @@ private:
         const vector< pair< pair<uint64_t, uint64_t>, bool> >& connectPairs
         );
 
-
+public:
+    void removeCrossEdges();
 
     // Strand separation.
-public:
     void separateStrands(uint64_t maxLength, const string& debugOutputBaseName);
     void separateStrandsGlobal(const string& debugOutputBaseName);
     void separateStrands(const string& debugOutputBaseName);
