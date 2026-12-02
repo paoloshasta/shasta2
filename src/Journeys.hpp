@@ -53,6 +53,11 @@ public:
         return journeys.size();
     }
 
+    uint64_t totalSize() const
+    {
+        return journeys.totalSize();
+    }
+
     bool isOpen() const
     {
         return journeys.isOpen();
