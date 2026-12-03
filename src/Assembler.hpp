@@ -219,6 +219,9 @@ public:
     };
     FlagBadAnchorsIterationData flagBadAnchorsIterationData;
 
+    // Filter Anchors using AnchorFilter.
+    void filterAnchors();
+
 
 
     // Journeys.

@@ -121,6 +121,7 @@ PYBIND11_MODULE(shasta2, shasta2Module)
        .def("analyzeAnchors", &Assembler::analyzeAnchors)
        .def("flagBadAnchors", &Assembler::flagBadAnchors)
        .def("flagBadAnchorsIteration", &Assembler::flagBadAnchorsIteration)
+       .def("filterAnchors", &Assembler::filterAnchors)
        .def("accessAnchors", &Assembler::accessAnchors, arg("writeAccess") = false)
 
        // Journeys.

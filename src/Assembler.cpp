@@ -1,5 +1,6 @@
 #include "Assembler.hpp"
 #include "Anchor.hpp"
+#include "AnchorFilter.hpp"
 #include "AnchorGraph.hpp"
 #include "AssemblyGraph.hpp"
 #include "deduplicate.hpp"
@@ -810,4 +811,18 @@ void Assembler::flagBadAnchorsIterationThreadFunction([[maybe_unused]] uint64_t 
             }
         }
     }
+}
+
+
+
+// Filter Anchors using AnchorFilter.
+void Assembler::filterAnchors()
+{
+    // Check that we have what we need.
+    SHASTA2_ASSERT(readSummaries.isOpen);
+    SHASTA2_ASSERT(anchorsPointer);
+    SHASTA2_ASSERT(anchorsPointer->anchorData.isOpenWithWriteAccess);
+    SHASTA2_ASSERT(journeysPointer);
+
+    AnchorFilter anchorFilter(uint32_t(assemblerInfo->k / 2), readSummaries, *anchorsPointer, journeys());
 }
