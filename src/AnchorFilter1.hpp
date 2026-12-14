@@ -57,6 +57,9 @@ private:
     Anchors& anchors;
     const Journeys& journeys;
 
+    // Control debug output.
+    const bool debug = false;
+
     // Initially, flag as good the anchors with coverage 
     // up to midAnchorCoverage and as bad all remaining anchors.
     void initialAnchorFlag();

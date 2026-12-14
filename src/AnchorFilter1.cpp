@@ -208,7 +208,6 @@ void AnchorFilter1::iterationLoop()
 // still present.
 void AnchorFilter1::iteration()
 {
-    const bool debug = true;
 
     // Get the longest AnchorGap still present.
     SHASTA2_ASSERT(not anchorGaps.empty());
@@ -414,15 +413,19 @@ void AnchorFilter1::split(AnchorId anchorId)
                 anchorGaps.erase(it);
                 if(leftAnchorGap.length >= anchorGapLengthThreshold) {
                     anchorGaps.insert(leftAnchorGap);
-                    cout << "Stored new left AnchorGap ";
-                    leftAnchorGap.write(cout);
-                    cout << endl;
+                    if(debug) {
+                        cout << "Stored new left AnchorGap ";
+                        leftAnchorGap.write(cout);
+                        cout << endl;
+                    }
                 }
                 if(rightAnchorGap.length >= anchorGapLengthThreshold) {
                     anchorGaps.insert(rightAnchorGap);
-                    cout << "Stored new right AnchorGap ";
-                    rightAnchorGap.write(cout);
-                    cout << endl;
+                    if(debug) {
+                        cout << "Stored new right AnchorGap ";
+                        rightAnchorGap.write(cout);
+                        cout << endl;
+                    }
                 }
 
                 break;
@@ -470,6 +473,7 @@ void AnchorFilter1::histogramAnchorsByCoverage() const
     // histogram[coverage] stored (good, bad) number of anchors at coverage.
     vector< pair<uint64_t, uint64_t> > histogram;
 
+    uint64_t inUseCount = 0;
     for(AnchorId anchorId=0; anchorId<anchors.size(); anchorId++) {
         const uint64_t coverage = anchors[anchorId].coverage();
         if(histogram.size() <= coverage) {
@@ -480,6 +484,7 @@ void AnchorFilter1::histogramAnchorsByCoverage() const
             ++histogram[coverage].second;
         } else {
             ++histogram[coverage].first;
+            ++inUseCount;
         }
     }
 
@@ -496,4 +501,7 @@ void AnchorFilter1::histogramAnchorsByCoverage() const
             csv << totalCount << "\n";
         }
     }
+
+    cout << "After anchor filtering 1, " << inUseCount <<
+        " anchors remain in use out of " << anchors.size() << " total." << endl;
 }
