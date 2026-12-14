@@ -121,7 +121,7 @@ PYBIND11_MODULE(shasta2, shasta2Module)
        .def("analyzeAnchors", &Assembler::analyzeAnchors)
        .def("accessAnchors", &Assembler::accessAnchors, arg("writeAccess") = false)
 
-       .def("filterAnchors", &Assembler::filterAnchors)
+       .def("filterAnchors1", &Assembler::filterAnchors1)
        .def("filterAnchors2", &Assembler::filterAnchors2)
        .def("filterAnchors2Iteration", &Assembler::filterAnchors2Iteration)
 

@@ -210,8 +210,8 @@ public:
     // Analyze anchors against k-mers in a reference.
     void analyzeAnchors(const Options&) const;
 
-    // Anchor filtering 1. This uses class AnchorFilter.
-    void filterAnchors();
+    // Anchor filtering 1. This uses class AnchorFilter1.
+    void filterAnchors1();
 
     // Anchor filtering 2.
     void filterAnchors2(const Options&);

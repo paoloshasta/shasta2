@@ -1,5 +1,5 @@
 // Shasta2.
-#include "AnchorFilter.hpp"
+#include "AnchorFilter1.hpp"
 #include "Anchor.hpp"
 #include "Journeys.hpp"
 #include "Reads.hpp"
@@ -12,7 +12,7 @@ using namespace shasta2;
 #include <set>
 
 
-AnchorFilter::AnchorFilter(
+AnchorFilter1::AnchorFilter1(
     uint32_t kHalf,
     const MemoryMapped::Vector<ReadSummary>& readSummaries,
     Anchors& anchors,
@@ -52,7 +52,7 @@ AnchorFilter::AnchorFilter(
 
 // Initially, flag as good the anchors with coverage 
 // up to midAnchorCoverage and as bad all remaining anchors.
-void AnchorFilter::initialAnchorFlag()
+void AnchorFilter1::initialAnchorFlag()
 {
     uint64_t goodAnchorCount = 0;
     for(AnchorId anchorId=0; anchorId<anchors.size(); anchorId++) {
@@ -70,7 +70,7 @@ void AnchorFilter::initialAnchorFlag()
 
 
 
-void AnchorFilter::createGoodInitialAnchorPositions()
+void AnchorFilter1::createGoodInitialAnchorPositions()
 {
     const Reads& reads = anchors.reads;
     const uint64_t readCount = reads.readCount();
@@ -109,7 +109,7 @@ void AnchorFilter::createGoodInitialAnchorPositions()
 
 
 
-void AnchorFilter::clearGoodInitialAnchorPositions()
+void AnchorFilter1::clearGoodInitialAnchorPositions()
 {
     goodInitialAnchorPositions.clear();
     goodInitialAnchorPositions.shrink_to_fit();
@@ -119,7 +119,7 @@ void AnchorFilter::clearGoodInitialAnchorPositions()
 
 // Initialize the anchorGaps with the gaps present in
 // the initial good anchors.
-void AnchorFilter::initializeAnchorGaps()
+void AnchorFilter1::initializeAnchorGaps()
 {
 
     const Reads& reads = anchors.reads;
@@ -192,7 +192,7 @@ void AnchorFilter::initializeAnchorGaps()
 
 
 // Main iteration loop.
-void AnchorFilter::iterationLoop()
+void AnchorFilter1::iterationLoop()
 {
     while(not anchorGaps.empty()) {
         iteration();
@@ -206,7 +206,7 @@ void AnchorFilter::iterationLoop()
 
 // At each iteration, we attempt to split the longest AnchorGap
 // still present.
-void AnchorFilter::iteration()
+void AnchorFilter1::iteration()
 {
     const bool debug = true;
 
@@ -290,7 +290,7 @@ void AnchorFilter::iteration()
 
 
 
-bool AnchorFilter::AnchorGap::canSplit(const Journey& journey) const
+bool AnchorFilter1::AnchorGap::canSplit(const Journey& journey) const
 {
     // If the journey is empty, there are no Anchors 
     // that can be used to fill this AnchorGap.
@@ -330,7 +330,7 @@ bool AnchorFilter::AnchorGap::canSplit(const Journey& journey) const
 // be used to fill this AnchorGap.
 // It is a CLOSED range.
 // It will assert if this AnchorGap cannot be split.
-pair<uint32_t, uint32_t> AnchorFilter::AnchorGap::splitRange(
+pair<uint32_t, uint32_t> AnchorFilter1::AnchorGap::splitRange(
     const Journey& journey) const
 {
     uint32_t firstPositionInJourney;
@@ -355,7 +355,7 @@ pair<uint32_t, uint32_t> AnchorFilter::AnchorGap::splitRange(
 
 
 
-void AnchorFilter::AnchorGap::write(ostream& s) const
+void AnchorFilter1::AnchorGap::write(ostream& s) const
 {
     // ReadId.
     s << readId << ":";
@@ -384,7 +384,7 @@ void AnchorFilter::AnchorGap::write(ostream& s) const
 
 // Split at this AnchorId all the AnchorGaps that contain it
 // and update the anchorGaps container.
-void AnchorFilter::split(AnchorId anchorId)
+void AnchorFilter1::split(AnchorId anchorId)
 {
     
     const Anchor anchor = anchors[anchorId];
@@ -437,7 +437,7 @@ void AnchorFilter::split(AnchorId anchorId)
 // If it can, the AnchorGaps resulting from the split
 // are stored in the two arguments and the function returns true.
 // Otherwise it returns false.
-bool AnchorFilter::AnchorGap::split(
+bool AnchorFilter1::AnchorGap::split(
     const AnchorPosition& splitAnchorPosition,
     AnchorGap& leftAnchorGap, 
     AnchorGap& rightAnchorGap) const
@@ -465,7 +465,7 @@ bool AnchorFilter::AnchorGap::split(
 
 
 
-void AnchorFilter::histogramAnchorsByCoverage() const
+void AnchorFilter1::histogramAnchorsByCoverage() const
 {
     // histogram[coverage] stored (good, bad) number of anchors at coverage.
     vector< pair<uint64_t, uint64_t> > histogram;

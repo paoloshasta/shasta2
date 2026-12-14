@@ -1,6 +1,6 @@
 #pragma once
 
-// The AnchorFilter flags as bad higher coverage anchors
+// The AnchorFilter1 flags as bad higher coverage anchors
 // that can be discarded without introducing large anchor gaps
 // in the reads.
 
@@ -22,7 +22,7 @@
 
 
 namespace shasta2 {
-    class AnchorFilter;
+    class AnchorFilter1;
 
     class Anchors;
     class ReadSummary;
@@ -34,11 +34,11 @@ namespace shasta2 {
 
 
 
-class shasta2::AnchorFilter {
+class shasta2::AnchorFilter1 {
 public:
 
     // This takes as input the Journeys constructed using all the Anchors.
-    AnchorFilter(
+    AnchorFilter1(
         uint32_t kHalf,
         const MemoryMapped::Vector<ReadSummary>&,
         Anchors&,

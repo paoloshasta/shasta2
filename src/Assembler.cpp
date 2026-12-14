@@ -1,6 +1,6 @@
 #include "Assembler.hpp"
 #include "Anchor.hpp"
-#include "AnchorFilter.hpp"
+#include "AnchorFilter1.hpp"
 #include "AnchorGraph.hpp"
 #include "AssemblyGraph.hpp"
 #include "deduplicate.hpp"
@@ -815,8 +815,8 @@ void Assembler::filterAnchors2ThreadFunction([[maybe_unused]] uint64_t threadId)
 
 
 
-// Filter Anchors using AnchorFilter.
-void Assembler::filterAnchors()
+// Filter Anchors using AnchorFilter1.
+void Assembler::filterAnchors1()
 {
     // Check that we have what we need.
     SHASTA2_ASSERT(readSummaries.isOpen);
@@ -824,5 +824,5 @@ void Assembler::filterAnchors()
     SHASTA2_ASSERT(anchorsPointer->anchorData.isOpenWithWriteAccess);
     SHASTA2_ASSERT(journeysPointer);
 
-    AnchorFilter anchorFilter(uint32_t(assemblerInfo->k / 2), readSummaries, *anchorsPointer, journeys());
+    AnchorFilter1 anchorFilter(uint32_t(assemblerInfo->k / 2), readSummaries, *anchorsPointer, journeys());
 }

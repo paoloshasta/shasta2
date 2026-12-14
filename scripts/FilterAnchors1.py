@@ -7,5 +7,5 @@ assembler = shasta2.Assembler()
 assembler.accessReadSummaries()
 assembler.accessAnchors(True)
 assembler.accessJourneys()
-assembler.filterAnchors()
+assembler.filterAnchors1()
 
