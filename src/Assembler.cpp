@@ -676,9 +676,9 @@ void Assembler::filterAnchors2(const Options& options)
     const bool debug = false;
 
     uint64_t totalBadAnchorCount = 0;
-    for(uint64_t iteration=0; iteration<options.anchorFilteringMaxIterationCount; iteration++) {
+    for(uint64_t iteration=0; iteration<options.anchorFiltering2MaxIterationCount; iteration++) {
         const uint64_t newBadAnchorCount = filterAnchors2Iteration(
-            options.anchorFilteringCoverageThreshold, threadCount);
+            options.anchorFiltering2CoverageThreshold, threadCount);
         totalBadAnchorCount += newBadAnchorCount;
         if(debug) {
             cout << "Anchor filtering iteration " << iteration << ": " <<

@@ -112,12 +112,12 @@ possible sub-2-mers, and at least 24 of the 64 possible sub-3-mers.
 )zzz")
 
 SHASTA2_OPTION_DEFINE(
-    uint64_t, anchorFilteringMaxIterationCount, "--anchor-filtering-max-iteration-count", 0,
-    "Maximum number of iterations for anchor filtering.")
+    uint64_t, anchorFiltering2MaxIterationCount, "--anchor-filtering2-max-iteration-count", 0,
+    "Maximum number of iterations for anchor filtering 2.")
 
 SHASTA2_OPTION_DEFINE(
-    uint64_t, anchorFilteringCoverageThreshold, "--anchor-filtering-coverage-threshold", 0,
-    "Coverage threshold for anchor filtering.")
+    uint64_t, anchorFiltering2CoverageThreshold, "--anchor-filtering2-coverage-threshold", 0,
+    "Coverage threshold for anchor filtering 2.")
 
 
 // Anchor graph.
