@@ -120,16 +120,24 @@ void Assembler::assemble(
         removeIfAllowed(options, *markerKmers);
         markerKmers = 0;
 
+        // Anchor filtering 1.
+        if(options.anchorFiltering1MidAnchorCoverage > 0) {
+            createJourneys(options.threadCount);
+            filterAnchors1(options);
+        }
+
+        // Anchor filtering 2.
+        if(options.anchorFiltering2MaxIterationCount > 0) {
+            createJourneys(options.threadCount);
+            filterAnchors2(options);
+        }
+
     } else {
 
         assemblerInfo->k = options.k;
         readExternalAnchors(externalAnchorsNameAbsolutePath);
     }
-
-    // Anchor filtering 2.
-    createJourneys(options.threadCount);
-    filterAnchors2(options);
-
+ 
     // Create the Journeys. These new Journeys exclude anchors flagged as bad.
     createJourneys(options.threadCount);
     storeAnchorGaps();
@@ -816,7 +824,7 @@ void Assembler::filterAnchors2ThreadFunction([[maybe_unused]] uint64_t threadId)
 
 
 // Filter Anchors using AnchorFilter1.
-void Assembler::filterAnchors1()
+void Assembler::filterAnchors1(const Options& options)
 {
     // Check that we have what we need.
     SHASTA2_ASSERT(readSummaries.isOpen);
@@ -824,5 +832,11 @@ void Assembler::filterAnchors1()
     SHASTA2_ASSERT(anchorsPointer->anchorData.isOpenWithWriteAccess);
     SHASTA2_ASSERT(journeysPointer);
 
-    AnchorFilter1 anchorFilter(uint32_t(assemblerInfo->k / 2), readSummaries, *anchorsPointer, journeys());
+    if(options.anchorFiltering1MidAnchorCoverage > 0) {
+        AnchorFilter1 anchorFilter(
+            uint32_t(assemblerInfo->k / 2), 
+            options.anchorFiltering1MidAnchorCoverage,
+            options.anchorFiltering1GapLengthThreshold,
+            readSummaries, *anchorsPointer, journeys());
+    }
 }

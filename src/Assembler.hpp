@@ -211,7 +211,7 @@ public:
     void analyzeAnchors(const Options&) const;
 
     // Anchor filtering 1. This uses class AnchorFilter1.
-    void filterAnchors1();
+    void filterAnchors1(const Options&);
 
     // Anchor filtering 2.
     void filterAnchors2(const Options&);

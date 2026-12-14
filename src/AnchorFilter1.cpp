@@ -14,10 +14,14 @@ using namespace shasta2;
 
 AnchorFilter1::AnchorFilter1(
     uint32_t kHalf,
+    uint64_t midAnchorCoverage,
+    uint32_t anchorGapLengthThreshold,
     const MemoryMapped::Vector<ReadSummary>& readSummaries,
     Anchors& anchors,
     [[maybe_unused]] const Journeys& journeys) :
     kHalf(kHalf),
+    midAnchorCoverage(midAnchorCoverage),
+    anchorGapLengthThreshold(anchorGapLengthThreshold),
     readSummaries(readSummaries),
     anchors(anchors),
     journeys(journeys)
@@ -25,6 +29,11 @@ AnchorFilter1::AnchorFilter1(
     // This takes as input the Journeys constructed using all the Anchors,
     // even the ones marked as bad. Check that this it the case.
     SHASTA2_ASSERT(journeys.totalSize() == anchors.anchorMarkerInfos.totalSize());
+
+    // If midAnchorCoverage is 0, don't do anything.
+    if(midAnchorCoverage == 0) {
+        return;
+    }
 
     // Initially, flag as good the anchors with coverage 
     // up to midAnchorCoverage and as bad all remaining anchors.

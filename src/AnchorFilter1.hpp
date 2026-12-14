@@ -40,6 +40,8 @@ public:
     // This takes as input the Journeys constructed using all the Anchors.
     AnchorFilter1(
         uint32_t kHalf,
+        uint64_t midAnchorCoverage,
+        uint32_t anchorGapLengthThreshold,
         const MemoryMapped::Vector<ReadSummary>&,
         Anchors&,
         const Journeys&
@@ -48,9 +50,9 @@ public:
 private:
 
     // EXPOSE WHEN CODE STABILIZES.
-    uint32_t kHalf;
-    const uint64_t midAnchorCoverage = 20;
-    const uint32_t anchorGapLengthThreshold = 20000;
+    const uint32_t kHalf;
+    const uint64_t midAnchorCoverage;
+    const uint32_t anchorGapLengthThreshold;
 
     // References to constructor arguments.
     const MemoryMapped::Vector<ReadSummary>& readSummaries;

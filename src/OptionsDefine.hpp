@@ -112,8 +112,18 @@ possible sub-2-mers, and at least 24 of the 64 possible sub-3-mers.
 )zzz")
 
 SHASTA2_OPTION_DEFINE(
+    uint64_t, anchorFiltering1MidAnchorCoverage, "--anchor-filtering1-mid-anchor-coverage", 0,
+    "Mid anchor coverage for anchor filtering 1. "
+    "If set to 0, anchor filtering 1 is skipped.")
+
+SHASTA2_OPTION_DEFINE(
+    uint32_t, anchorFiltering1GapLengthThreshold, "--anchor-filtering1-gap-length-threshold", 0,
+    "Anchor gap length threshold for anchor filtering 1.")
+
+SHASTA2_OPTION_DEFINE(
     uint64_t, anchorFiltering2MaxIterationCount, "--anchor-filtering2-max-iteration-count", 0,
-    "Maximum number of iterations for anchor filtering 2.")
+    "Maximum number of iterations for anchor filtering 2."
+    "If set to 0, anchor filtering 2 is skipped.")
 
 SHASTA2_OPTION_DEFINE(
     uint64_t, anchorFiltering2CoverageThreshold, "--anchor-filtering2-coverage-threshold", 0,
