@@ -126,9 +126,9 @@ void Assembler::assemble(
         readExternalAnchors(externalAnchorsNameAbsolutePath);
     }
 
-    // Anchor filtering.
+    // Anchor filtering 2.
     createJourneys(options.threadCount);
-    flagBadAnchors(options);
+    filterAnchors2(options);
 
     // Create the Journeys. These new Journeys exclude anchors flagged as bad.
     createJourneys(options.threadCount);
@@ -670,14 +670,14 @@ void Assembler::analyzeAnchors(const Options& options) const
 
 
 
-void Assembler::flagBadAnchors(const Options& options)
+void Assembler::filterAnchors2(const Options& options)
 {
     const uint64_t threadCount = options.actualThreadCount();
     const bool debug = false;
 
     uint64_t totalBadAnchorCount = 0;
     for(uint64_t iteration=0; iteration<options.anchorFilteringMaxIterationCount; iteration++) {
-        const uint64_t newBadAnchorCount = flagBadAnchorsIteration(
+        const uint64_t newBadAnchorCount = filterAnchors2Iteration(
             options.anchorFilteringCoverageThreshold, threadCount);
         totalBadAnchorCount += newBadAnchorCount;
         if(debug) {
@@ -692,7 +692,7 @@ void Assembler::flagBadAnchors(const Options& options)
 
 
 
-uint64_t Assembler::flagBadAnchorsIteration(
+uint64_t Assembler::filterAnchors2Iteration(
     uint64_t coverageThreshold,
     uint64_t threadCount)
 {
@@ -702,16 +702,16 @@ uint64_t Assembler::flagBadAnchorsIteration(
 
     Anchors& anchors = *anchorsPointer;
     auto& anchorData = anchors.anchorData;
-    flagBadAnchorsIterationData.coverageThreshold = coverageThreshold;
+    filterAnchors2Data.coverageThreshold = coverageThreshold;
 
     // For reproducibility, flag the bad anchors at the end of the iteration,
     // even if this slows down convergence a bit.
-    vector<AnchorId>& newBadAnchors = flagBadAnchorsIterationData.newBadAnchors;
+    vector<AnchorId>& newBadAnchors = filterAnchors2Data.newBadAnchors;
     newBadAnchors.clear();
 
     const uint64_t batchSize = 1000;
     setupLoadBalancing(anchors.size(), batchSize);
-    runThreads(&Assembler::flagBadAnchorsIterationThreadFunction, threadCount);
+    runThreads(&Assembler::filterAnchors2ThreadFunction, threadCount);
 
     // Flag the new bad anchors.
     for(const AnchorId anchorId: newBadAnchors) {
@@ -723,14 +723,14 @@ uint64_t Assembler::flagBadAnchorsIteration(
 
 
 
-void Assembler::flagBadAnchorsIterationThreadFunction([[maybe_unused]] uint64_t threadId)
+void Assembler::filterAnchors2ThreadFunction([[maybe_unused]] uint64_t threadId)
 {
     Anchors& anchors = *anchorsPointer;
     const Journeys& journeys = *journeysPointer;
 
     auto& anchorData = anchors.anchorData;
-    const uint64_t coverageThreshold = flagBadAnchorsIterationData.coverageThreshold;
-    vector<AnchorId>& newBadAnchors = flagBadAnchorsIterationData.newBadAnchors;
+    const uint64_t coverageThreshold = filterAnchors2Data.coverageThreshold;
+    vector<AnchorId>& newBadAnchors = filterAnchors2Data.newBadAnchors;
 
     vector<AnchorId> nextOrPrevious;
     vector<uint64_t> count;

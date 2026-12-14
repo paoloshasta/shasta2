@@ -119,10 +119,11 @@ PYBIND11_MODULE(shasta2, shasta2Module)
            arg("threadCount") = 0)
        .def("readExternalAnchors", &Assembler::readExternalAnchors)
        .def("analyzeAnchors", &Assembler::analyzeAnchors)
-       .def("flagBadAnchors", &Assembler::flagBadAnchors)
-       .def("flagBadAnchorsIteration", &Assembler::flagBadAnchorsIteration)
-       .def("filterAnchors", &Assembler::filterAnchors)
        .def("accessAnchors", &Assembler::accessAnchors, arg("writeAccess") = false)
+
+       .def("filterAnchors", &Assembler::filterAnchors)
+       .def("filterAnchors2", &Assembler::filterAnchors2)
+       .def("filterAnchors2Iteration", &Assembler::filterAnchors2Iteration)
 
        // Journeys.
       .def("createJourneys",

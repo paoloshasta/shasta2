@@ -207,20 +207,23 @@ public:
     // Access existing Anchors.
     void accessAnchors(bool writeAccess = false);
 
-    // Anchor filtering.
+    // Analyze anchors against k-mers in a reference.
     void analyzeAnchors(const Options&) const;
-    void flagBadAnchors(const Options&);
-    uint64_t flagBadAnchorsIteration(uint64_t coverageThreshold, uint64_t threadCount);
-    void flagBadAnchorsIterationThreadFunction(uint64_t threadId);
-    class FlagBadAnchorsIterationData {
+
+    // Anchor filtering 1. This uses class AnchorFilter.
+    void filterAnchors();
+
+    // Anchor filtering 2.
+    void filterAnchors2(const Options&);
+    uint64_t filterAnchors2Iteration(uint64_t coverageThreshold, uint64_t threadCount);
+    void filterAnchors2ThreadFunction(uint64_t threadId);
+    class FilterAnchors2Data {
     public:
         uint64_t coverageThreshold;
         vector<AnchorId> newBadAnchors;
     };
-    FlagBadAnchorsIterationData flagBadAnchorsIterationData;
+    FilterAnchors2Data filterAnchors2Data;
 
-    // Filter Anchors using AnchorFilter.
-    void filterAnchors();
 
 
 
