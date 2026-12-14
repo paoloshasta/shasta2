@@ -958,9 +958,6 @@ void AssemblyGraph::detangleMakeConnections(
 // it also detangles its reverse complement.
 // This "strict" version:
 // - Does not use the block structure of the tangle matrix.
-// - It allows all hypotheses to be considered in the
-//   likelihood ratio test, but requires the top hypothesis
-//   to be a permutation.
 // - It requires the tangle not to be self-complementary.
 bool AssemblyGraph::detangleTanglePairStrict(
     const Tangle& tangle, ostream& html)
@@ -984,9 +981,9 @@ bool AssemblyGraph::detangleTanglePairStrict(
     }
 
     // Run the likelihood ratio test on the entire matrix,
-    // without using its block structure. Allow all hypotheses.
-    const bool onlyConsiderPermutation = false;
-    const bool onlyConsiderInjective = false;
+    // without using its block structure.
+    const bool onlyConsiderPermutation = (tangle.entrances.size() == tangle.exits.size());
+    const bool onlyConsiderInjective = onlyConsiderPermutation;
     const GTest gTest(tangle.tangleMatrix().tangleMatrix, assemblyGraph.options.detangleEpsilon,
         onlyConsiderInjective, onlyConsiderPermutation);
 
