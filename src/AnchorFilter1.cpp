@@ -55,6 +55,7 @@ AnchorFilter1::AnchorFilter1(
     iterationLoop();
 
     histogramAnchorsByCoverage();
+    writeUnresolvedGaps();
 }
 
 
@@ -513,4 +514,34 @@ void AnchorFilter1::histogramAnchorsByCoverage() const
 
     cout << "After anchor filtering 1, " << inUseCount <<
         " anchors remain in use out of " << anchors.size() << " total." << endl;
+}
+
+
+
+void AnchorFilter1::writeUnresolvedGaps() const
+{
+    ofstream csv("UnresolvedAnchorGaps.csv");
+    csv << "ReadId,PositionInJourney0,PositionInJourney1,Position0,Position1,"
+        "Length,\n";
+
+    for(const AnchorGap& gap: unresolvedGaps) {
+        csv << gap.readId << ",";
+
+        if(gap.isInitialGap()) {
+            csv << "Initial gap,";
+        } else {
+            csv << gap.position0.positionInJourney << ",";
+        }
+
+        if(gap.isFinalGap()) {
+            csv << "Final gap,";
+        } else {
+            csv << gap.position1.positionInJourney << ",";
+        }
+
+        csv << gap.position0.position << ",";
+        csv << gap.position1.position << ",";
+        csv << gap.length << ",";
+        csv << "\n";
+    }
 }

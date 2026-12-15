@@ -282,4 +282,5 @@ private:
     void split(AnchorId);
 
     void histogramAnchorsByCoverage() const;
+    void writeUnresolvedGaps() const;
 };
