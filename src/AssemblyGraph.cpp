@@ -464,7 +464,7 @@ bool AssemblyGraph::simplifyIteration(uint64_t iteration)
     writeIntermediateStageIfRequested(iterationString + "G-Compressed", 2);
 
     // Strand separation for self-complementary tangles.
-    if(iteration == 0) {
+    if(false /* iteration == 0 */) {
         writeIntermediateStageIfRequested("B", 1);
         separateStrands(iterationString);
         writeIntermediateStageIfRequested("C", 3);
