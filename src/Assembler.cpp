@@ -678,6 +678,108 @@ void Assembler::analyzeAnchors(const Options& options) const
 
 
 
+void Assembler::analyzeReference(const Options& options) const
+{
+    cout << "Assembler::analyzeReference begins." << endl;
+    const uint64_t k = options.k;
+    SHASTA2_ASSERT(kmerChecker);
+
+    // Read a reference to be used for this analysis.
+    cout << "Loading the reference." << endl;
+    Reads reference;
+    reference.createNew(
+        largeDataName("Reference"),
+        largeDataName("ReferenceNames"),
+        largeDataName("ReferenceIdsSortedByName"),
+        largeDataPageSize
+    );
+    ReadLoader readLoader(
+        "reference.fasta", 0, options.actualThreadCount(),
+        largeDataFileNamePrefix, largeDataPageSize,
+        reference);
+
+
+
+    // Count occurrences of all k-mers present in the reference.
+    // One strand only.
+    std::map<Kmer, uint64_t> referenceKmers;
+    cout << "Counting reference k-mers." << endl;
+    for(uint32_t i=0; i<reference.readCount(); i++) {
+        const LongBaseSequenceView referenceContig = reference.getRead(i);
+        if(referenceContig.baseCount < k) {
+            continue;
+        }
+
+        // Loop over k-mers of this reference contig.
+        Kmer kmer;
+        for(size_t position=0; position<k; position++) {
+            kmer.set(position, referenceContig[position]);
+        }
+        for(uint32_t position=0; position+k < referenceContig.baseCount; position++) {
+            if((position % 1000000) == 0) {
+                cout << "Counting kmers: " << i << "/" << position << endl;
+            }
+
+            ++referenceKmers[kmer];
+
+            // Update the k-mer.
+            kmer.shiftLeft();
+            kmer.set(k-1, referenceContig[position+k]);
+        }
+    }
+
+
+    // Now for each position write out the number of times the k-mer appears.
+    for(uint32_t i=0; i<reference.readCount(); i++) {
+        ofstream csv("KmerCopyNumbers-" + to_string(i) + ".csv");
+        const LongBaseSequenceView referenceContig = reference.getRead(i);
+        if(referenceContig.baseCount < k) {
+            continue;
+        }
+
+        // Loop over k-mers of this reference contig.
+        Kmer kmer;
+        for(size_t position=0; position<k; position++) {
+            kmer.set(position, referenceContig[position]);
+        }
+        for(uint32_t position=0; position+k < referenceContig.baseCount; position++) {
+            if((position % 1000000) == 0) {
+                cout << "Scanning kmers: " << i << "/" << position << endl;
+            }
+
+            const Kmer kmerRc = kmer.reverseComplement(k);
+            const uint64_t n = referenceKmers[kmer];
+            const uint64_t nRc = referenceKmers[kmerRc];
+            const uint64_t N = n + nRc;
+
+            const bool isKmer = kmerChecker->isMarker(kmer);
+            const bool isKmerRc = kmerChecker->isMarker(kmerRc);
+            SHASTA2_ASSERT(isKmerRc == isKmer);
+
+            csv << i << "," << position << ",";
+
+            kmer.write(csv, k);
+            csv << ",";
+            
+            kmerRc.write(csv, k);
+            csv << ",";
+
+            csv << int(isKmer) << ",";
+            
+            csv << n << "," << nRc << "," << N << "\n";
+
+            // Update the k-mer.
+            kmer.shiftLeft();
+            kmer.set(k-1, referenceContig[position+k]);
+        }
+    }
+
+
+    cout << "Assembler::analyzeReference ends." << endl;
+}
+
+
+
 void Assembler::filterAnchors2(const Options& options)
 {
     const uint64_t threadCount = options.actualThreadCount();
